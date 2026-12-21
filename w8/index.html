@@ -3,111 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hứng Quà Của Mèo Con 🐱</title>
+    <title>Vườn Đom Đóm Thủy Mặc 🪷</title>
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
             user-select: none;
         }
 
         body {
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #ffeef8 0%, #e0f7fa 100%);
+            background: #070c0a;
+            color: #f3f4f6;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
+            height: 100vh;
+            width: 100vw;
         }
 
-        .game-container {
-            position: relative;
-            width: 380px;
-            max-width: 95vw;
-            height: 550px;
-            background: #fff9fb;
-            border: 4px solid #ffb6c1;
-            border-radius: 28px;
-            box-shadow: 0 15px 35px rgba(255, 182, 193, 0.45);
-            overflow: hidden;
+        canvas {
+            display: block;
+            cursor: crosshair;
         }
 
-        /* Thanh điểm số */
+        /* Thanh thông tin kính mờ */
         .hud {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            z-index: 10;
             pointer-events: none;
+            z-index: 10;
         }
 
-        .badge {
-            background: rgba(255, 255, 255, 0.9);
+        .panel {
+            background: rgba(14, 24, 20, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #1b332b;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat {
+            font-size: 15px;
+            font-weight: 600;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat span {
+            color: #fbbf24;
+            font-family: monospace;
+            font-size: 18px;
+        }
+
+        .btn {
+            pointer-events: auto;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.4);
             padding: 8px 16px;
             border-radius: 20px;
-            font-weight: bold;
-            color: #ff6b9e;
-            border: 2px solid #ffd1dc;
-            font-size: 16px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.25s ease;
         }
 
-        /* Nhân vật mèo con */
-        #player {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 56px;
-            line-height: 1;
-            transition: transform 0.1s;
-            cursor: grab;
-            z-index: 5;
-            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.1));
+        .btn:hover {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: #fbbf24;
+            color: #fbbf24;
+            transform: translateY(-2px);
         }
 
-        /* Vật phẩm rơi xuống */
-        .item {
-            position: absolute;
-            top: -50px;
-            font-size: 32px;
-            z-index: 4;
-            animation: wiggle 1.2s ease-in-out infinite alternate;
-        }
-
-        @keyframes wiggle {
-            from { transform: rotate(-10deg); }
-            to { transform: rotate(10deg); }
-        }
-
-        /* Hiệu ứng cộng điểm */
-        .pop-text {
-            position: absolute;
-            font-weight: bold;
-            font-size: 20px;
-            color: #ff6b9e;
-            pointer-events: none;
-            animation: floatUp 0.7s ease-out forwards;
-            z-index: 8;
-        }
-
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-40px) scale(1.3); }
-        }
-
-        /* Màn hình bắt đầu / kết thúc */
+        /* Màn hình chào */
         .overlay {
-            position: absolute;
+            position: fixed;
             inset: 0;
-            background: rgba(255, 240, 245, 0.92);
+            background: rgba(7, 12, 10, 0.88);
+            backdrop-filter: blur(8px);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -115,226 +100,452 @@
             z-index: 20;
             text-align: center;
             padding: 20px;
+            transition: opacity 0.5s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
         }
 
         .overlay h1 {
-            color: #ff6b9e;
-            font-size: 28px;
-            margin-bottom: 10px;
+            font-size: 36px;
+            color: #10b981;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
         }
 
         .overlay p {
-            color: #888;
-            font-size: 15px;
-            margin-bottom: 24px;
-            line-height: 1.5;
+            color: #8b9bb4;
+            font-size: 16px;
+            max-width: 420px;
+            line-height: 1.7;
+            margin-bottom: 30px;
         }
 
-        button {
-            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-            color: #fff;
+        .start-btn {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #070c0a;
             border: none;
-            padding: 14px 36px;
-            font-size: 18px;
+            padding: 14px 40px;
+            font-size: 17px;
             font-weight: bold;
-            border-radius: 30px;
+            border-radius: 35px;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(255, 154, 158, 0.5);
-            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        button:hover {
+        .start-btn:hover {
             transform: scale(1.06);
-            box-shadow: 0 10px 25px rgba(255, 154, 158, 0.7);
+            box-shadow: 0 0 35px rgba(251, 191, 36, 0.55);
         }
 
-        button:active {
-            transform: scale(0.95);
-        }
-
-        .hidden {
-            display: none !important;
+        .hint {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(139, 155, 180, 0.65);
+            font-size: 13px;
+            pointer-events: none;
+            z-index: 10;
+            letter-spacing: 0.5px;
         }
     </style>
 </head>
 <body>
 
-    <div class="game-container" id="gameBox">
-        <div class="hud">
-            <div class="badge">⭐ <span id="score">0</span></div>
-            <div class="badge">❤️ <span id="lives">3</span></div>
+    <canvas id="gardenCanvas"></canvas>
+
+    <!-- HUD -->
+    <div class="hud">
+        <div class="panel">
+            <div class="stat">🪷 Điểm: <span id="score">0</span></div>
+            <div class="stat">✨ Combo: <span id="combo">x1</span></div>
         </div>
-
-        <div id="player">🐱</div>
-
-        <!-- Màn hình bắt đầu -->
-        <div class="overlay" id="startScreen">
-            <div style="font-size: 64px; margin-bottom: 10px;">🐾</div>
-            <h1>Hứng Quà Của Mèo</h1>
-            <p>Di chuyển chuột (hoặc kéo tay) để giúp mèo hứng 🍓 🍰 🐟 🧁<br>Tránh 💣 nhé!</p>
-            <button onclick="startGame()">Chơi Ngay</button>
-        </div>
-
-        <!-- Màn hình kết thúc -->
-        <div class="overlay hidden" id="gameOverScreen">
-            <div style="font-size: 64px; margin-bottom: 10px;">😿</div>
-            <h1>Ôi, hết tim rồi!</h1>
-            <p>Bạn đã hứng được <strong id="finalScore" style="color:#ff6b9e; font-size: 20px;">0</strong> điểm!</p>
-            <button onclick="startGame()">Chơi Lại</button>
+        <div class="panel">
+            <button class="btn" id="audioBtn" onclick="toggleAudio()">🔊 Âm thanh: Bật</button>
+            <button class="btn" onclick="resetGarden()">↻ Làm mới</button>
         </div>
     </div>
 
+    <div class="hint">Chạm / Di chuột để dẫn dụ đom đóm bay qua vòng hoa sen phát sáng</div>
+
+    <!-- Màn hình bắt đầu -->
+    <div class="overlay" id="startOverlay">
+        <div style="font-size: 56px; margin-bottom: 12px;">🪷</div>
+        <h1>Vườn Đom Đóm Thủy Mặc</h1>
+        <p>Di chuyển hoặc giữ chuột trên mặt hồ để tạo ánh sáng dẫn đường.<br>Đưa đàn đom đóm bay xuyên qua <strong>vòng hoa sen vàng</strong> để tạo nên giai điệu chuông gió và ghi điểm!</p>
+        <button class="start-btn" onclick="startGame()">Bước Vào Vườn</button>
+    </div>
+
     <script>
-        const gameBox = document.getElementById('gameBox');
-        const player = document.getElementById('player');
+        const canvas = document.getElementById('gardenCanvas');
+        const ctx = canvas.getContext('2d');
         const scoreEl = document.getElementById('score');
-        const livesEl = document.getElementById('lives');
-        const startScreen = document.getElementById('startScreen');
-        const gameOverScreen = document.getElementById('gameOverScreen');
-        const finalScoreEl = document.getElementById('finalScore');
+        const comboEl = document.getElementById('combo');
+        const startOverlay = document.getElementById('startOverlay');
+        const audioBtn = document.getElementById('audioBtn');
 
-        const goodies = ['🍓', '🍰', '🐟', '🧁', '🍩', '💖'];
-        const badies = ['💣', '🌶️'];
-
-        let score = 0;
-        let lives = 3;
-        let isPlaying = false;
-        let spawnTimer;
-        let gameLoopId;
-        let items = [];
-        let playerX = 190;
-
-        // Di chuyển bằng chuột / cảm ứng
-        function movePlayer(clientX) {
-            if (!isPlaying) return;
-            const rect = gameBox.getBoundingClientRect();
-            let x = clientX - rect.left;
-            // Giới hạn trong khung
-            x = Math.max(32, Math.min(rect.width - 32, x));
-            playerX = x;
-            player.style.left = x + 'px';
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
         }
+        window.addEventListener('resize', resize);
+        resize();
 
-        gameBox.addEventListener('mousemove', (e) => movePlayer(e.clientX));
-        gameBox.addEventListener('touchmove', (e) => {
-            movePlayer(e.touches[0].clientX);
-        }, { passive: true });
+        // ====== HỆ THỐNG ÂM THANH NGŨ CUNG (PENTATONIC) ======
+        let audioCtx = null;
+        let audioEnabled = true;
+        // Tần số nốt nhạc ngũ cung (D minor pentatonic) - rất hợp phong cách thủy mặc
+        const pentatonic = [293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99];
 
-        // Tạo hiệu ứng chữ bay lên
-        function showPop(x, y, text, color = '#ff6b9e') {
-            const pop = document.createElement('div');
-            pop.className = 'pop-text';
-            pop.innerText = text;
-            pop.style.left = x + 'px';
-            pop.style.top = y + 'px';
-            pop.style.color = color;
-            gameBox.appendChild(pop);
-            setTimeout(() => pop.remove(), 700);
-        }
-
-        // Tạo vật phẩm rơi
-        function spawnItem() {
-            if (!isPlaying) return;
-            const isBad = Math.random() < 0.25; // 25% tỉ lệ là bom
-            const el = document.createElement('div');
-            el.className = 'item';
-            el.innerText = isBad
-                ? badies[Math.floor(Math.random() * badies.length)]
-                : goodies[Math.floor(Math.random() * goodies.length)];
-
-            const x = Math.random() * (gameBox.clientWidth - 45) + 10;
-            el.style.left = x + 'px';
-            el.style.top = '-40px';
-            gameBox.appendChild(el);
-
-            items.push({
-                el,
-                x,
-                y: -40,
-                speed: 2.5 + Math.random() * 2 + Math.min(score * 0.05, 3),
-                isBad
-            });
-        }
-
-        // Vòng lặp game
-        function update() {
-            if (!isPlaying) return;
-
-            const playerRect = player.getBoundingClientRect();
-
-            for (let i = items.length - 1; i >= 0; i--) {
-                const item = items[i];
-                item.y += item.speed;
-                item.el.style.top = item.y + 'px';
-
-                const itemRect = item.el.getBoundingClientRect();
-
-                // Kiểm tra va chạm với mèo
-                const hit = !(
-                    itemRect.right < playerRect.left + 12 ||
-                    itemRect.left > playerRect.right - 12 ||
-                    itemRect.bottom < playerRect.top + 12 ||
-                    itemRect.top > playerRect.bottom - 12
-                );
-
-                if (hit) {
-                    if (item.isBad) {
-                        lives--;
-                        livesEl.innerText = lives;
-                        player.innerText = '🙀';
-                        showPop(item.x, item.y, '-1 ❤️', '#ef4444');
-                        setTimeout(() => { if (isPlaying) player.innerText = '🐱'; }, 300);
-                    } else {
-                        score += 10;
-                        scoreEl.innerText = score;
-                        player.innerText = '😻';
-                        showPop(item.x, item.y, '+10!');
-                        setTimeout(() => { if (isPlaying) player.innerText = '🐱'; }, 250);
-                    }
-
-                    item.el.remove();
-                    items.splice(i, 1);
-
-                    if (lives <= 0) {
-                        endGame();
-                        return;
-                    }
-                } else if (item.y > gameBox.clientHeight) {
-                    // Rơi ra ngoài
-                    item.el.remove();
-                    items.splice(i, 1);
-                }
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
-
-            gameLoopId = requestAnimationFrame(update);
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
         }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            audioBtn.innerText = audioEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+        }
+
+        function playChime(noteIndex = null, volume = 0.08) {
+            if (!audioEnabled || !audioCtx) return;
+            try {
+                const freq = noteIndex !== null
+                    ? pentatonic[noteIndex % pentatonic.length]
+                    : pentatonic[Math.floor(Math.random() * pentatonic.length)];
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.8);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.8);
+            } catch (e) {}
+        }
+
+        // ====== TRẠNG THÁI GAME ======
+        let isStarted = false;
+        let score = 0;
+        let combo = 1;
+        let comboTimer = null;
+
+        const pointer = { x: width / 2, y: height / 2, active: false };
+        let ripples = [];
+        let particles = [];
+        let fireflies = [];
+        let lotus = { x: width / 2, y: height / 2, radius: 58, pulse: 0 };
+
+        function moveLotus() {
+            const margin = 110;
+            lotus.x = margin + Math.random() * (width - margin * 2);
+            lotus.y = margin + Math.random() * (height - margin * 2);
+            lotus.pulse = 1;
+        }
+
+        // Tạo đàn đom đóm
+        function createFireflies(count = 16) {
+            fireflies = [];
+            for (let i = 0; i < count; i++) {
+                fireflies.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    radius: Math.random() * 2.5 + 2.5,
+                    color: Math.random() > 0.3 ? '#10b981' : '#fbbf24',
+                    trail: [],
+                    phase: Math.random() * Math.PI * 2,
+                    capturedCooldown: 0
+                });
+            }
+        }
+
+        // Tạo gợn sóng mặt nước
+        function addRipple(x, y, color = '#10b981', maxR = 90) {
+            ripples.push({ x, y, r: 8, maxR, alpha: 0.7, color });
+        }
+
+        // Tạo hạt ánh sáng nổ ra
+        function burst(x, y, color, count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 3.5 + 1;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 3 + 1.5,
+                    color,
+                    alpha: 1
+                });
+            }
+        }
+
+        // Sự kiện chuột / cảm ứng
+        function handlePointerDown(x, y) {
+            if (!isStarted) return;
+            pointer.active = true;
+            pointer.x = x;
+            pointer.y = y;
+            addRipple(x, y, '#10b981', 120);
+            playChime(0, 0.04);
+        }
+
+        function handlePointerMove(x, y) {
+            pointer.x = x;
+            pointer.y = y;
+            if (isStarted && Math.random() < 0.08) {
+                addRipple(x, y, 'rgba(16, 185, 129, 0.6)', 50);
+            }
+        }
+
+        canvas.addEventListener('mousedown', e => handlePointerDown(e.clientX, e.clientY));
+        canvas.addEventListener('mousemove', e => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => pointer.active = false);
+
+        canvas.addEventListener('touchstart', e => {
+            const t = e.touches[0];
+            handlePointerDown(t.clientX, t.clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', e => {
+            const t = e.touches[0];
+            handlePointerMove(t.clientX, t.clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchend', () => pointer.active = false);
 
         function startGame() {
-            // Dọn dẹp đồ cũ
-            items.forEach(item => item.el.remove());
-            items = [];
+            initAudio();
+            startOverlay.classList.add('hidden');
+            isStarted = true;
             score = 0;
-            lives = 3;
+            combo = 1;
             scoreEl.innerText = score;
-            livesEl.innerText = lives;
-            player.innerText = '🐱';
-
-            startScreen.classList.add('hidden');
-            gameOverScreen.classList.add('hidden');
-            isPlaying = true;
-
-            clearInterval(spawnTimer);
-            spawnTimer = setInterval(spawnItem, 750);
-            update();
+            comboEl.innerText = 'x' + combo;
+            createFireflies(18);
+            moveLotus();
+            playChime(5, 0.09);
         }
 
-        function endGame() {
-            isPlaying = false;
-            clearInterval(spawnTimer);
-            cancelAnimationFrame(gameLoopId);
-            finalScoreEl.innerText = score;
-            gameOverScreen.classList.remove('hidden');
+        function resetGarden() {
+            score = 0;
+            combo = 1;
+            scoreEl.innerText = score;
+            comboEl.innerText = 'x' + combo;
+            createFireflies(18);
+            moveLotus();
+            addRipple(width / 2, height / 2, '#fbbf24', 180);
         }
+
+        // Vẽ vòng hoa sen
+        function drawLotus(time) {
+            lotus.pulse = Math.max(0, lotus.pulse - 0.02);
+            const r = lotus.radius + Math.sin(time * 0.003) * 5 + lotus.pulse * 25;
+
+            ctx.save();
+            ctx.translate(lotus.x, lotus.y);
+
+            // Hào quang ngoài
+            const grad = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.4);
+            grad.addColorStop(0, 'rgba(251, 191, 36, 0.16)');
+            grad.addColorStop(0.7, 'rgba(16, 185, 129, 0.08)');
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cánh hoa sen cách điệu xoay chậm
+            ctx.rotate(time * 0.0005);
+            for (let i = 0; i < 8; i++) {
+                ctx.rotate(Math.PI / 4);
+                ctx.beginPath();
+                ctx.ellipse(0, -r * 0.55, r * 0.18, r * 0.36, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // Vòng tròn tâm
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.restore();
+        }
+
+        // Vòng lặp chính
+        function animate(time) {
+            // Tạo hiệu ứng vệt mờ thủy mặc
+            ctx.fillStyle = 'rgba(7, 12, 10, 0.22)';
+            ctx.fillRect(0, 0, width, height);
+
+            // Vẽ gợn sóng
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                rp.r += 1.8;
+                rp.alpha -= 0.012;
+                if (rp.alpha <= 0 || rp.r > rp.maxR) {
+                    ripples.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                ctx.strokeStyle = rp.color;
+                ctx.globalAlpha = rp.alpha;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            // Vẽ vòng hoa sen
+            drawLotus(time);
+
+            // Cập nhật và vẽ đom đóm
+            fireflies.forEach(f => {
+                f.phase += 0.06;
+                if (f.capturedCooldown > 0) f.capturedCooldown--;
+
+                // Đom đóm bị thu hút bởi chuột/ngón tay
+                const dx = pointer.x - f.x;
+                const dy = pointer.y - f.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < (pointer.active ? 320 : 210) && dist > 10) {
+                    const pull = pointer.active ? 0.22 : 0.09;
+                    f.vx += (dx / dist) * pull;
+                    f.vy += (dy / dist) * pull;
+                }
+
+                // Chuyển động bay lượn tự nhiên
+                f.vx += (Math.random() - 0.5) * 0.14;
+                f.vy += (Math.random() - 0.5) * 0.14;
+
+                // Giới hạn tốc độ & ma sát nhẹ
+                f.vx *= 0.96;
+                f.vy *= 0.96;
+                f.x += f.vx;
+                f.y += f.vy;
+
+                // Đập nhẹ khi chạm cạnh màn hình
+                if (f.x < 10) { f.x = 10; f.vx *= -1; }
+                if (f.x > width - 10) { f.x = width - 10; f.vx *= -1; }
+                if (f.y < 10) { f.y = 10; f.vy *= -1; }
+                if (f.y > height - 10) { f.y = height - 10; f.vy *= -1; }
+
+                // Lưu vệt sáng
+                f.trail.push({ x: f.x, y: f.y });
+                if (f.trail.length > 10) f.trail.shift();
+
+                // Kiểm tra bay qua vòng hoa sen
+                if (isStarted && f.capturedCooldown === 0) {
+                    const ldx = f.x - lotus.x;
+                    const ldy = f.y - lotus.y;
+                    if (Math.hypot(ldx, ldy) < lotus.radius * 0.85) {
+                        f.capturedCooldown = 60;
+                        score += 10 * combo;
+                        combo = Math.min(8, combo + 1);
+                        scoreEl.innerText = score;
+                        comboEl.innerText = 'x' + combo;
+
+                        clearTimeout(comboTimer);
+                        comboTimer = setTimeout(() => {
+                            combo = 1;
+                            comboEl.innerText = 'x' + combo;
+                        }, 3000);
+
+                        playChime(combo - 1, 0.1);
+                        addRipple(f.x, f.y, '#fbbf24', 110);
+                        burst(f.x, f.y, '#fbbf24', 14);
+
+                        // Khi đạt combo cao, hoa sen tự di chuyển sang vị trí mới
+                        if (Math.random() < 0.35) {
+                            moveLotus();
+                        }
+                    }
+                }
+
+                // Vẽ đuôi sáng
+                ctx.beginPath();
+                f.trail.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.strokeStyle = f.color;
+                ctx.globalAlpha = 0.28;
+                ctx.lineWidth = f.radius * 0.9;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+
+                // Vẽ thân đom đóm phát sáng
+                const glow = f.radius + Math.sin(f.phase) * 1.2;
+                ctx.save();
+                ctx.shadowColor = f.color;
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = f.color;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, glow, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Vẽ các hạt nổ
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.025;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // Vẽ con trỏ ánh sáng
+            if (isStarted) {
+                ctx.save();
+                const cg = ctx.createRadialGradient(pointer.x, pointer.y, 2, pointer.x, pointer.y, pointer.active ? 42 : 24);
+                cg.addColorStop(0, 'rgba(16, 185, 129, 0.5)');
+                cg.addColorStop(1, 'transparent');
+                ctx.fillStyle = cg;
+                ctx.beginPath();
+                ctx.arc(pointer.x, pointer.y, pointer.active ? 42 : 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Khởi tạo trước vài đom đóm cho nền đẹp mắt
+        createFireflies(14);
+        requestAnimationFrame(animate);
     </script>
 </body>
 </html>
