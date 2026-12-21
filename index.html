@@ -210,14 +210,14 @@
             </h1>
             <p id="typewriterText" class="font-mono text-xs sm:text-sm text-cyber-gold tracking-widest mb-6 min-h-[20px] typing-cursor"></p>
 
-            <!-- 學習進度條 (已更新為 7 / 16) -->
+            <!-- 學習進度條 (已更新為 8 / 16) -->
             <div class="w-full max-w-md mx-auto bg-cyber-bg/80 rounded-full p-1.5 border border-cyber-border shadow-inner">
                 <div class="flex justify-between text-[11px] font-mono px-2 mb-1.5 text-cyber-muted">
                     <span class="text-cyber-emerald">學習總進度 (PROGRESS)</span>
-                    <span class="text-cyber-gold font-bold">7 / 16 完成 (44%)</span>
+                    <span class="text-cyber-gold font-bold">8 / 16 完成 (50%)</span>
                 </div>
                 <div class="w-full bg-cyber-border/40 h-2.5 rounded-full overflow-hidden relative">
-                    <div class="bg-gradient-to-r from-cyber-emerald via-teal-400 to-cyber-gold h-full rounded-full transition-all duration-1000 shadow-sm" style="width: 43.75%"></div>
+                    <div class="bg-gradient-to-r from-cyber-emerald via-teal-400 to-cyber-gold h-full rounded-full transition-all duration-1000 shadow-sm" style="width: 50%"></div>
                 </div>
             </div>
         </header>
@@ -360,7 +360,7 @@
                     </div>
                 </a>
 
-                <!-- 第 7 週：新解鎖！ -->
+                <!-- 第 7 週：已解鎖 -->
                 <a href="w7/index.html" onmouseenter="playHoverSFX()" onclick="triggerClickBurst(event); playClickSFX();" class="card-active cyber-panel rounded-2xl p-5 border border-cyber-border block relative group">
                     <div class="cyber-corner v-tl"></div>
                     <div class="cyber-corner v-tr"></div>
@@ -375,6 +375,27 @@
                     </div>
                     <h3 class="text-lg font-serif font-bold text-cyber-text group-hover:text-cyber-emerald transition mb-1">Week 7 - 期中專題展示</h3>
                     <p class="text-xs text-cyber-muted font-mono mb-4">期中專題展示作品與綜合網頁應用</p>
+                    <div class="flex items-center justify-between font-mono text-xs text-cyber-emerald group-hover:translate-x-1.5 transition-transform duration-300">
+                        <span>開啟章節</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+
+                <!-- 第 8 週：新解鎖！ -->
+                <a href="w8/index.html" onmouseenter="playHoverSFX()" onclick="triggerClickBurst(event); playClickSFX();" class="card-active cyber-panel rounded-2xl p-5 border border-cyber-border block relative group">
+                    <div class="cyber-corner v-tl"></div>
+                    <div class="cyber-corner v-tr"></div>
+                    <div class="cyber-corner v-bl"></div>
+                    <div class="cyber-corner v-br"></div>
+
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="font-mono text-xs text-cyber-emerald bg-cyber-emerald/10 px-2.5 py-0.5 rounded border border-cyber-emerald/30">WEEK 08</span>
+                        <span class="inline-flex items-center gap-1 font-mono text-[10px] text-cyber-emerald font-bold bg-cyber-emerald/15 px-2 py-0.5 rounded border border-cyber-emerald/40">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyber-emerald animate-ping"></span> 已解鎖
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-serif font-bold text-cyber-text group-hover:text-cyber-emerald transition mb-1">Week 8 - API 非同步資料串接</h3>
+                    <p class="text-xs text-cyber-muted font-mono mb-4">Fetch API 與非同步資料串接實作</p>
                     <div class="flex items-center justify-between font-mono text-xs text-cyber-emerald group-hover:translate-x-1.5 transition-transform duration-300">
                         <span>開啟章節</span>
                         <span>➔</span>
@@ -404,10 +425,9 @@
             }
         }
 
-        // 2. 動態渲染第 8 到 16 週（未解鎖）
+        // 2. 動態渲染第 9 到 16 週（未解鎖）
         const missionGrid = document.getElementById('missionGrid');
         const upcomingTitles = [
-            "API 非同步資料串接",        // Week 8
             "JSON 與 Weather API 應用", // Week 9
             "Tailwind CSS 快速開發",     // Week 10
             "Vue / React 框架初探",      // Week 11
@@ -418,8 +438,8 @@
             "課程結業與未來展望"         // Week 16
         ];
 
-        for (let i = 8; i <= 16; i++) {
-            const titleIndex = i - 8;
+        for (let i = 9; i <= 16; i++) {
+            const titleIndex = i - 9;
             const weekNum = i < 10 ? `0${i}` : i;
             const titleText = upcomingTitles[titleIndex] || `關卡 ${i} - 待定主題`;
 
